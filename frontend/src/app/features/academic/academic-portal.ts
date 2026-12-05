@@ -85,6 +85,7 @@ export class AcademicPortalComponent implements OnInit {
     lettreAcceptation: true,
     conventionSignee: false
   };
+  conventionStatus: 'BROUILLON' | 'GENEREE' | 'EN_SIGNATURE' | 'SIGNEE' | 'VALIDEE_DIFFUSEE' = 'GENEREE';
 
   get role(): UserRole | undefined {
     return this.auth.getCurrentUser()?.role;
@@ -93,7 +94,7 @@ export class AcademicPortalComponent implements OnInit {
   get roleTitle(): string {
     switch (this.role) {
       case 'DEPARTMENT_HEAD': return 'Pilotage Département & Filières';
-      case 'SECRETARY': return 'Scolarité, Conventions & Soutenances';
+      case 'SECRETARY': return 'Contrôle des pièces & Conventions';
       case 'DIRECTOR': return 'Direction d’Établissement & Partenaires';
       case 'SUPERVISOR': return 'Espace Enseignant & Encadrement';
       default: return 'Pilotage académique';
@@ -124,7 +125,7 @@ export class AcademicPortalComponent implements OnInit {
   }
 
   get canScheduleDefense(): boolean {
-    return this.role === 'SECRETARY' || this.role === 'DEPARTMENT_HEAD' || this.role === 'DIRECTOR' || this.role === 'ADMIN';
+    return this.role === 'DEPARTMENT_HEAD' || this.role === 'DIRECTOR' || this.role === 'ADMIN';
   }
 
   get canFinalize(): boolean {
@@ -251,5 +252,11 @@ export class AcademicPortalComponent implements OnInit {
     if (!this.pedagogicalComment.trim()) return;
     this.message = 'Note de suivi pédagogique enregistrée pour ' + (this.selected?.studentName || 'l’étudiant') + '.';
     this.pedagogicalComment = '';
+  }
+
+  diffuseConvention(): void {
+    if (!this.selected) return;
+    this.conventionStatus = 'VALIDEE_DIFFUSEE';
+    this.message = `Convention validée et diffusée aux parties pour ${this.selected.studentName}.`;
   }
 }

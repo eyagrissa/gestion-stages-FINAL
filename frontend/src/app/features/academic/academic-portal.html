@@ -22,9 +22,9 @@
   </section>
 
   <section class="stats" *ngIf="role === 'SECRETARY'">
-    <article class="sf-glass-card"><span>Total dossiers</span><strong>{{ records.length }}</strong></article>
-    <article class="sf-glass-card"><span>Prêts pour soutenance</span><strong>{{ countByStatus('DIRECTOR_VALIDATED') }}</strong></article>
-    <article class="sf-glass-card"><span>Soutenances planifiées</span><strong>{{ countByStatus('DEFENSE_SCHEDULED') }}</strong></article>
+    <article class="sf-glass-card"><span>Dossiers à contrôler</span><strong>{{ records.length }}</strong></article>
+    <article class="sf-glass-card"><span>Conventions en cours</span><strong>{{ countByStatus('SUPERVISOR_ASSIGNED') + countByStatus('DIRECTOR_VALIDATED') }}</strong></article>
+    <article class="sf-glass-card"><span>Dossiers complets</span><strong>{{ countByStatus('DEFENSE_SCHEDULED') + countByStatus('COMPLETED') }}</strong></article>
     <article class="sf-glass-card"><span>Offres actives</span><strong>{{ overview?.totalOffers ?? 0 }}</strong></article>
   </section>
 
@@ -78,8 +78,8 @@
     </div>
   </section>
 
-  <!-- SECRETAIRE: Checklist pieces & Calendrier des soutenances -->
-  <section class="sf-glass-card calendar-panel" *ngIf="(role === 'SECRETARY' || role === 'DEPARTMENT_HEAD' || role === 'SUPERVISOR' || role === 'DIRECTOR') && scheduledDefenses.length">
+  <!-- SECRETAIRE: Pas de calendrier des soutenances (reserve aux roles pedagogiques) -->
+  <section class="sf-glass-card calendar-panel" *ngIf="(role === 'DEPARTMENT_HEAD' || role === 'SUPERVISOR' || role === 'DIRECTOR') && scheduledDefenses.length">
     <h2>Calendrier des soutenances</h2>
     <div class="cal-grid">
       <article *ngFor="let d of scheduledDefenses" class="cal-card" (click)="selectRecord(d)">
@@ -213,6 +213,20 @@
         <label class="chk"><input type="checkbox" [(ngModel)]="checklist.assuranceRc"> Assurance RC valide</label>
         <label class="chk"><input type="checkbox" [(ngModel)]="checklist.lettreAcceptation"> Lettre d’acceptation</label>
         <label class="chk"><input type="checkbox" [(ngModel)]="checklist.conventionSignee"> Convention signée</label>
+      </div>
+
+      <div class="action-box" *ngIf="role === 'SECRETARY'">
+        <h3>Gestion & Diffusion des conventions</h3>
+        <select class="sf-input" [(ngModel)]="conventionStatus">
+          <option value="BROUILLON">Brouillon</option>
+          <option value="GENEREE">Générée</option>
+          <option value="EN_SIGNATURE">En attente de signatures</option>
+          <option value="SIGNEE">Signée par les parties</option>
+          <option value="VALIDEE_DIFFUSEE">Validée & Diffusée</option>
+        </select>
+        <button type="button" class="sf-btn-rainbow" (click)="diffuseConvention()">
+          Valider & Diffuser la convention
+        </button>
       </div>
 
       <div class="action-box" *ngIf="role === 'SUPERVISOR'">

@@ -69,7 +69,7 @@ public class InternshipRecordService {
     public InternshipRecord scheduleDefense(Long recordId, AppUser user, InternshipRecordRequest request){
         if(request.juryPresident()==null || request.juryPresident().isBlank() || request.juryReporter()==null || request.juryReporter().isBlank()) throw new IllegalArgumentException("Le président et le rapporteur sont obligatoires");
         if(request.defenseDate()==null) throw new IllegalArgumentException("La date de soutenance est obligatoire");
-        InternshipRecord record=findRecord(recordId);if(user.getRole()!=Role.ADMIN && user.getRole()!=Role.SECRETARY && user.getRole()!=Role.DEPARTMENT_HEAD && user.getRole()!=Role.DIRECTOR) throw new AccessDeniedException("Réservé à l’administration/scolarité");
+        InternshipRecord record=findRecord(recordId);if(user.getRole()!=Role.ADMIN && user.getRole()!=Role.DEPARTMENT_HEAD && user.getRole()!=Role.DIRECTOR) throw new AccessDeniedException("Réservé à l’administration/direction/chef de département");
         requireStatusIn(record, StageStatus.DIRECTOR_VALIDATED, StageStatus.DEFENSE_SCHEDULED);
         record.setJuryPresident(request.juryPresident().trim());record.setJuryReporter(request.juryReporter().trim());record.setDefenseDate(request.defenseDate());record.setDefenseLocation(request.defenseLocation());record.setStatus(StageStatus.DEFENSE_SCHEDULED);return recordRepository.save(record);
     }
