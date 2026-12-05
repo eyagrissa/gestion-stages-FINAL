@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { AuthService, UserRole } from '../../core/auth/auth.service';
 import { InternshipService, InternshipRecord } from '../../core/internship/internship.service';
+import { API_BASE_URL } from '../../core/config/api.config';
 
 interface StudentWithoutStage {
   id: number;
@@ -148,7 +149,7 @@ export class AcademicPortalComponent implements OnInit {
         this.loading = false;
       }
     });
-    this.http.get<AcademicOverview>('http://localhost:8080/api/academic/overview').subscribe({
+    this.http.get<AcademicOverview>(`${API_BASE_URL}/api/academic/overview`).subscribe({
       next: ov => (this.overview = ov),
       error: () => {}
     });

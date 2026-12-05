@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+import { API_BASE_URL } from '../config/api.config';
 
 export type UserRole =
   | 'STUDENT'
@@ -51,7 +52,7 @@ export interface VerificationStatusResponse { exists: boolean; emailVerified: bo
 })
 export class AuthService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/auth';
+  private readonly apiUrl = `${API_BASE_URL}/api/auth`;
 
   private readonly tokenKey = 'stagia_token';
   private readonly userKey = 'stagia_user';

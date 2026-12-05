@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
+import { API_BASE_URL } from '../config/api.config';
 
 export type ApplicationStatus = 'PENDING' | 'REVIEWING' | 'ACCEPTED' | 'REJECTED' | 'WITHDRAWN';
 
@@ -26,7 +27,7 @@ export interface InternshipApplication {
 export class ApplicationService {
   private http = inject(HttpClient);
   private authService = inject(AuthService);
-  private readonly apiUrl = 'http://localhost:8080/api/applications';
+  private readonly apiUrl = `${API_BASE_URL}/api/applications`;
 
   apply(offerId: number, coverLetter: string): Observable<InternshipApplication> {
     return this.http.post<InternshipApplication>(`${this.apiUrl}/${offerId}`, {
@@ -58,7 +59,7 @@ export class ApplicationService {
       throw new Error('Identifiant de CV invalide.');
     }
 
-    const url = `http://localhost:8080/api/documents/download/${parts.map(encodeURIComponent).join('/')}`;
+    const url = `${API_BASE_URL}/api/documents/download/${parts.map(encodeURIComponent).join('/')}`;
     const token = this.authService.getToken();
 
     return this.http.get(url, {

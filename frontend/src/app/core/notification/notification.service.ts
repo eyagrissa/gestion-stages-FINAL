@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../config/api.config';
 
 export interface NotificationItem {
   id: number;
@@ -14,7 +15,7 @@ export interface NotificationItem {
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
   private http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/notifications';
+  private readonly apiUrl = `${API_BASE_URL}/api/notifications`;
 
   getAll(): Observable<NotificationItem[]> {
     return this.http.get<NotificationItem[]>(this.apiUrl);

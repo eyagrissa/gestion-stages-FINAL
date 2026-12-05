@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { InternshipService, InternshipRecord } from '../../../../core/internship/internship.service';
+import { API_BASE_URL } from '../../../../core/config/api.config';
 
 @Component({
   selector: 'app-student-internship',
@@ -76,7 +77,7 @@ export class StudentInternship implements OnInit {
     formData.append('file', file);
     this.uploadingDoc = true;
 
-    this.http.post<{ documentId: string }>(`http://localhost:8080/api/documents/upload/${category}`, formData).subscribe({
+    this.http.post<{ documentId: string }>(`${API_BASE_URL}/api/documents/upload/${category}`, formData).subscribe({
       next: res => {
         this.uploadingDoc = false;
         this.uploadedStageDoc = res.documentId;

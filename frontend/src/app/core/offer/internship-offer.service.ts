@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../config/api.config';
 
 export interface InternshipOfferRequest {
   title: string;
@@ -39,7 +40,7 @@ export class InternshipOfferService {
 
   private http = inject(HttpClient);
 
-  private readonly apiUrl = 'http://localhost:8080/api/offers';
+  private readonly apiUrl = `${API_BASE_URL}/api/offers`;
 
   getMyOffers(): Observable<InternshipOfferResponse[]> {
     return this.http.get<InternshipOfferResponse[]>(

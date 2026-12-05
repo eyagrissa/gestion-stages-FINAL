@@ -3,6 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { InternshipOfferResponse } from '../offer/internship-offer.service';
+import { API_BASE_URL } from '../config/api.config';
 
 export interface StudentProfile {
   id: number;
@@ -44,7 +45,7 @@ export class StudentService {
   private http = inject(HttpClient);
   private authService = inject(AuthService);
 
-  private readonly apiUrl = 'http://localhost:8080/api/students';
+  private readonly apiUrl = `${API_BASE_URL}/api/students`;
 
   private getHeaders(): HttpHeaders {
     const token = this.authService.getToken();
@@ -76,7 +77,7 @@ export class StudentService {
     formData.append('file', file);
 
     return this.http.post<{ documentId: string }>(
-      'http://localhost:8080/api/documents/upload/cv',
+      `${API_BASE_URL}/api/documents/upload/cv`,
       formData,
       { headers: this.getHeaders() }
     );

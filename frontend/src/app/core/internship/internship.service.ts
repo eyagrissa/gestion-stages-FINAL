@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../config/api.config';
 
 export type StageStatus = 'APPLICATION_ACCEPTED'|'INFORMATION_COMPLETED'|'SUPERVISOR_ASSIGNED'|'DIRECTOR_VALIDATED'|'DEFENSE_SCHEDULED'|'COMPLETED';
 
@@ -36,7 +37,7 @@ export interface InternshipRecordRequest {
 @Injectable({providedIn:'root'})
 export class InternshipService {
   private http=inject(HttpClient);
-  private base='http://localhost:8080/api/internships';
+  private base=`${API_BASE_URL}/api/internships`;
   create(applicationId:number):Observable<InternshipRecord>{return this.http.post<InternshipRecord>(`${this.base}/from-application/${applicationId}`,{})}
   getMyRecord():Observable<InternshipRecord>{return this.http.get<InternshipRecord>(`${this.base}/me`)}
   studentInformation(id:number,request:InternshipRecordRequest):Observable<InternshipRecord>{return this.http.patch<InternshipRecord>(`${this.base}/${id}/student-information`,request)}

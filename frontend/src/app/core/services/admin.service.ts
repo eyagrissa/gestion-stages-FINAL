@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../config/api.config';
 
 export interface AdminDashboard { totalUsers:number;totalStudents:number;totalCompanies:number;totalOffers:number;totalApplications:number;disabledUsers:number;recentUsers:any[] }
 export interface AdminUser { id:number;fullName:string;email:string;role:'STUDENT'|'COMPANY'|'ADMIN';enabled:boolean;createdAt:string }
@@ -10,7 +11,7 @@ export interface AdminApplication { id:number;studentId:number;studentName:strin
 
 @Injectable({providedIn:'root'})
 export class AdminService{
- private http=inject(HttpClient);private base='http://localhost:8080/api/admin';
+ private http=inject(HttpClient);private base=`${API_BASE_URL}/api/admin`;
  getDashboard():Observable<AdminDashboard>{return this.http.get<AdminDashboard>(`${this.base}/dashboard`)}
  getUsers():Observable<AdminUser[]>{return this.http.get<AdminUser[]>(`${this.base}/users`)}
  enableUser(id:number):Observable<AdminUser>{return this.http.patch<AdminUser>(`${this.base}/users/${id}/enable`,{})}

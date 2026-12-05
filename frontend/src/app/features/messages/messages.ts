@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../core/auth/auth.service';
+import { API_BASE_URL } from '../../core/config/api.config';
 
 interface ContactItem {
   id: number;
@@ -85,7 +86,7 @@ export class MessagesComponent implements OnInit {
 
   loadAll(): void {
     this.loading = true;
-    this.http.get<ContactItem[]>('http://localhost:8080/api/messages/contacts').subscribe({
+    this.http.get<ContactItem[]>(`${API_BASE_URL}/api/messages/contacts`).subscribe({
       next: c => {
         this.contacts = c;
         if (!this.selectedRecipientId && c.length) {
@@ -94,7 +95,7 @@ export class MessagesComponent implements OnInit {
       },
       error: () => {}
     });
-    this.http.get<MessageView[]>('http://localhost:8080/api/messages').subscribe({
+    this.http.get<MessageView[]>(`${API_BASE_URL}/api/messages`).subscribe({
       next: m => {
         this.messages = m;
         this.loading = false;
@@ -127,7 +128,7 @@ export class MessagesComponent implements OnInit {
     }
     this.sending = true;
     this.http
-      .post<MessageView>('http://localhost:8080/api/messages', {
+      .post<MessageView>(`${API_BASE_URL}/api/messages`, {
         recipientId: this.selectedRecipientId,
         subject: this.subject.trim(),
         content: this.content.trim()
@@ -152,7 +153,7 @@ export class MessagesComponent implements OnInit {
     this.replyText = '';
     this.refreshThread();
     if (!m.readByRecipient && m.recipientId === this.myUserId) {
-      this.http.patch(`http://localhost:8080/api/messages/${m.id}/read`, {}).subscribe({
+      this.http.patch(`${API_BASE_URL}/api/messages/${m.id}/read`, {}).subscribe({
         next: () => {
           m.readByRecipient = true;
         }
@@ -168,7 +169,7 @@ export class MessagesComponent implements OnInit {
       ? this.activeMessage.subject
       : `Re: ${this.activeMessage.subject}`;
     this.http
-      .post<MessageView>('http://localhost:8080/api/messages', {
+      .post<MessageView>(`${API_BASE_URL}/api/messages`, {
         recipientId: peerId,
         subject: subj,
         content: this.replyText.trim()

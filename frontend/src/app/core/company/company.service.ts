@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../config/api.config';
 
 export interface CompanyProfileRequest {
   companyName: string;
@@ -36,8 +37,7 @@ export class CompanyService {
 
   private http = inject(HttpClient);
 
-  private readonly apiUrl =
-    'http://localhost:8080/api/companies';
+  private readonly apiUrl = `${API_BASE_URL}/api/companies`;
 
   getMyProfile(): Observable<CompanyProfileResponse> {
     return this.http.get<CompanyProfileResponse>(
@@ -61,6 +61,6 @@ export class CompanyService {
   uploadLogo(file: File): Observable<{ documentId: string }> {
     const formData = new FormData();
     formData.append('file', file);
-    return this.http.post<{documentId:string}>('http://localhost:8080/api/documents/upload/logo',formData);
+    return this.http.post<{documentId:string}>(`${API_BASE_URL}/api/documents/upload/logo`,formData);
   }
 }
