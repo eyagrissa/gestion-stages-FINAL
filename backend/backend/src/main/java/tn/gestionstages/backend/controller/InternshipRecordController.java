@@ -63,6 +63,14 @@ public class InternshipRecordController {
         return InternshipRecordResponse.from(service.finalize(id,user,request));
     }
 
+    @PostMapping("/{id}/diffuse-convention")
+    public InternshipRecordResponse diffuseConvention(@PathVariable Long id,
+                                                      @AuthenticationPrincipal AppUser user,
+                                                      @RequestBody(required = false) java.util.Map<String, String> body) {
+        String status = body != null ? body.get("status") : null;
+        return InternshipRecordResponse.from(service.diffuseConvention(id, user, status));
+    }
+
     @GetMapping("/company")
     public List<InternshipRecordResponse> companyRecords(@AuthenticationPrincipal AppUser user){
         if(user.getRole()!=Role.COMPANY) throw new AccessDeniedException("Réservé aux entreprises");

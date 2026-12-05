@@ -81,6 +81,26 @@ public class InternshipRecordService {
         record.setFinalDecision(request.finalDecision().trim());record.setStatus(StageStatus.COMPLETED);return recordRepository.save(record);
     }
 
+    public InternshipRecord diffuseConvention(Long recordId, AppUser user, String statusLabel) {
+        if (user.getRole() != Role.SECRETARY && user.getRole() != Role.ADMIN) {
+            throw new AccessDeniedException("Réservé au secrétariat pédagogique");
+        }
+        InternshipRecord record = findRecord(recordId);
+        String label = (statusLabel == null || statusLabel.isBlank()) ? "Validée & Diffusée" : statusLabel.trim();
+        String offerTitle = record.getApplication().getOffer().getTitle();
+        notificationService.create(
+                record.getApplication().getStudent().getUser(),
+                "CONVENTION_DIFFUSEE",
+                "Scolarité : votre convention pour « " + offerTitle + " » est " + label + ".",
+                "/student/internship");
+        notificationService.create(
+                record.getApplication().getOffer().getCompany().getUser(),
+                "CONVENTION_DIFFUSEE",
+                "Scolarité : la convention de " + record.getApplication().getStudent().getUser().getFullName() + " est " + label + ".",
+                "/company/internships");
+        return record;
+    }
+
     @Transactional(readOnly=true) public InternshipRecord getMyRecord(AppUser user){return recordRepository.findByApplicationStudentUserId(user.getId()).orElseThrow(()->new EntityNotFoundException("Aucun dossier de stage"));}
     @Transactional(readOnly=true) public List<InternshipRecord> getCompanyRecords(AppUser user){return recordRepository.findByApplicationOfferCompanyUserId(user.getId());}
     @Transactional(readOnly=true) public List<InternshipRecord> getAllRecords(){return recordRepository.findAll();}

@@ -256,7 +256,17 @@ export class AcademicPortalComponent implements OnInit {
 
   diffuseConvention(): void {
     if (!this.selected) return;
-    this.conventionStatus = 'VALIDEE_DIFFUSEE';
-    this.message = `Convention validée et diffusée aux parties pour ${this.selected.studentName}.`;
+    this.error = '';
+    this.http
+      .post(`${API_BASE_URL}/api/internships/${this.selected.id}/diffuse-convention`, {
+        status: this.conventionStatus
+      })
+      .subscribe({
+        next: () => {
+          this.conventionStatus = 'VALIDEE_DIFFUSEE';
+          this.message = `Convention diffusée avec succès : notifications envoyées à ${this.selected?.studentName} et à l’entreprise.`;
+        },
+        error: e => (this.error = e.error?.message || 'Diffusion impossible.')
+      });
   }
 }
