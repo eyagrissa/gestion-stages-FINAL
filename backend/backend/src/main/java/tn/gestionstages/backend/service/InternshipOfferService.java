@@ -171,6 +171,7 @@ public class InternshipOfferService {
                 && offer.getApplicationDeadline().isBefore(LocalDate.now())) {
             throw new EntityNotFoundException("Internship offer not found");
         }
+        offer.getCompany().getCompanyName();
         return offer;
     }
 

@@ -55,9 +55,16 @@ export class AcademicPortalComponent implements OnInit {
   private http = inject(HttpClient);
 
   records: InternshipRecord[] = [];
+  filteredRecords: InternshipRecord[] = [];
+  scheduledDefenses: InternshipRecord[] = [];
   overview: AcademicOverview | null = null;
   selected: InternshipRecord | null = null;
-  search = '';
+  private _search = '';
+  get search(): string { return this._search; }
+  set search(val: string) {
+    this._search = val;
+    this.updateFiltered();
+  }
   loading = true;
   error = '';
   message = '';
@@ -132,6 +139,8 @@ export class AcademicPortalComponent implements OnInit {
     this.internshipService.getAdminRecords().subscribe({
       next: list => {
         this.records = list;
+        this.scheduledDefenses = list.filter(r => !!r.defenseDate).sort((a, b) => a.defenseDate.localeCompare(b.defenseDate));
+        this.updateFiltered();
         this.loading = false;
       },
       error: e => {
@@ -145,26 +154,21 @@ export class AcademicPortalComponent implements OnInit {
     });
   }
 
-  get filteredRecords(): InternshipRecord[] {
-    const q = this.search.trim().toLowerCase();
-    if (!q) return this.records;
-    return this.records.filter(
-      r =>
-        r.studentName.toLowerCase().includes(q) ||
-        r.offerTitle.toLowerCase().includes(q) ||
-        (r.academicSupervisor || '').toLowerCase().includes(q) ||
-        r.status.toLowerCase().includes(q)
-    );
+  private updateFiltered(): void {
+    const q = this._search.trim().toLowerCase();
+    this.filteredRecords = !q
+      ? this.records
+      : this.records.filter(
+          r =>
+            r.studentName.toLowerCase().includes(q) ||
+            r.offerTitle.toLowerCase().includes(q) ||
+            (r.academicSupervisor || '').toLowerCase().includes(q) ||
+            r.status.toLowerCase().includes(q)
+        );
   }
 
   countByStatus(status: string): number {
     return this.records.filter(r => r.status === status).length;
-  }
-
-  get scheduledDefenses(): InternshipRecord[] {
-    return this.records
-      .filter(r => !!r.defenseDate)
-      .sort((a, b) => a.defenseDate.localeCompare(b.defenseDate));
   }
 
   selectRecord(r: InternshipRecord): void {

@@ -35,6 +35,52 @@ export class StudentProfileComponent implements OnInit {
   uploadingCv = false;
   successMessage = '';
   errorMessage = '';
+  skillsInput = 'Angular, Spring Boot, SQL, Git';
+
+  get cvEvaluation(): { score: number; label: string; strengths: string[]; remarks: string[] } {
+    let score = 0;
+    const strengths: string[] = [];
+    const remarks: string[] = [];
+
+    if (this.profile.cvUrl) {
+      score += 30;
+      strengths.push('CV (PDF ou Word) bien déposé et prêt pour les candidatures.');
+    } else {
+      remarks.push('Déposez votre CV (PDF ou Word) pour débloquer les candidatures et gagner +30 pts.');
+    }
+
+    if (this.profile.university && this.profile.specialization && this.profile.studyLevel) {
+      score += 25;
+      strengths.push(`Parcours académique complet (${this.profile.university} · ${this.profile.studyLevel}).`);
+    } else {
+      remarks.push('Complétez votre établissement, spécialité et niveau d’études (+25 pts).');
+    }
+
+    if (this.profile.phone) {
+      score += 10;
+      strengths.push('Numéro de téléphone renseigné pour les entretiens.');
+    } else {
+      remarks.push('Ajoutez un numéro de téléphone joignable (+10 pts).');
+    }
+
+    if (this.profile.linkedinUrl || this.profile.githubUrl) {
+      score += 20;
+      strengths.push('Liens professionnels (LinkedIn / GitHub) présents.');
+    } else {
+      remarks.push('Ajoutez votre profil LinkedIn ou GitHub pour rassurer les recruteurs (+20 pts).');
+    }
+
+    const skillsCount = this.skillsInput.split(',').map(s => s.trim()).filter(Boolean).length;
+    if (skillsCount >= 3) {
+      score += 15;
+      strengths.push(`${skillsCount} compétences techniques déclarées.`);
+    } else {
+      remarks.push('Listez au moins 3 compétences clés (ex: Angular, Java, Python) (+15 pts).');
+    }
+
+    const label = score >= 80 ? 'Excellent · Prêt à postuler' : score >= 55 ? 'Bon · Quelques améliorations' : 'À renforcer';
+    return { score, label, strengths, remarks };
+  }
 
   constructor(private studentService: StudentService) {}
 

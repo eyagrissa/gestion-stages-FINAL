@@ -16,6 +16,7 @@ export class StudentDashboardComponent implements OnInit {
   private internshipService = inject(InternshipService);
 
   dashboard: StudentDashboard | null = null;
+  upcomingOffers: StudentDashboard['recentOffers'] = [];
   myStage: InternshipRecord | null = null;
   loading = true;
   error = '';
@@ -34,6 +35,7 @@ export class StudentDashboardComponent implements OnInit {
     this.studentService.getDashboard().subscribe({
       next: data => {
         this.dashboard = data;
+        this.upcomingOffers = (data.recentOffers || []).slice(0, 4);
         this.loading = false;
       },
       error: () => {

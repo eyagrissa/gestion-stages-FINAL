@@ -47,6 +47,7 @@ export class MessagesComponent implements OnInit {
   error = '';
 
   activeMessage: MessageView | null = null;
+  threadMessages: MessageView[] = [];
   replyText = '';
   replying = false;
 
@@ -68,13 +69,14 @@ export class MessagesComponent implements OnInit {
       : `${this.activeMessage.senderName} (${this.activeMessage.senderRole})`;
   }
 
-  get threadMessages(): MessageView[] {
+  private refreshThread(): void {
     const peerId = this.activePeerId;
-    if (!peerId) return [];
-    return this.messages
-      .filter(m => m.senderId === peerId || m.recipientId === peerId)
-      .slice()
-      .reverse();
+    this.threadMessages = !peerId
+      ? []
+      : this.messages
+          .filter(m => m.senderId === peerId || m.recipientId === peerId)
+          .slice()
+          .reverse();
   }
 
   ngOnInit(): void {
@@ -148,6 +150,7 @@ export class MessagesComponent implements OnInit {
   openThread(m: MessageView): void {
     this.activeMessage = m;
     this.replyText = '';
+    this.refreshThread();
     if (!m.readByRecipient && m.recipientId === this.myUserId) {
       this.http.patch(`http://localhost:8080/api/messages/${m.id}/read`, {}).subscribe({
         next: () => {
@@ -175,6 +178,7 @@ export class MessagesComponent implements OnInit {
           this.replying = false;
           this.replyText = '';
           this.messages = [created, ...this.messages];
+          this.refreshThread();
         },
         error: e => {
           this.replying = false;

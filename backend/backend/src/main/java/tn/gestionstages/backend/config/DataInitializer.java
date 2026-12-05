@@ -63,6 +63,9 @@ public class DataInitializer implements CommandLineRunner {
     @Transactional
     public void run(String... args) {
         String defaultHash = passwordEncoder.encode("StageFlow2026!");
+        createStudentIfMissing(
+                "Eya Grissa", "eyajo5297@gmail.com", defaultHash,
+                "ISET Sousse", "DSI · Développement des Systèmes d'Information", "L3", "+216 20 000 000");
         seedTunisianPartnerOffers(defaultHash);
         if (offers.count() > 0 && companies.findAll().stream().anyMatch(c -> "NovaTech Tunisie".equals(c.getCompanyName()))) {
             return;
@@ -199,31 +202,30 @@ public class DataInitializer implements CommandLineRunner {
         createNotif(horizon.getUser(), "STAGE_INFORMATION",
                 "Karim Mansour a complété les informations de son dossier de stage.", "/company/internships", false);
 
-        // If the user already registered eyajo5297@gmail.com, enrich her space too
-        users.findByEmail("eyajo5297@gmail.com").ifPresent(eyaUser -> {
-            students.findByUserId(eyaUser.getId()).ifPresent(eyaStudent -> {
-                if (applications.findByStudentId(eyaStudent.getId()).isEmpty()) {
-                    InternshipApplication eyaApp1 = createApp(eyaStudent, o1, ApplicationStatus.ACCEPTED,
-                            "Motivée pour rejoindre NovaTech sur le projet Full Stack Angular / Spring Boot.");
-                    createApp(eyaStudent, o2, ApplicationStatus.REVIEWING,
-                            "Intéressée par l’ingénierie Data & Machine Learning.");
-                    createApp(eyaStudent, o5, ApplicationStatus.PENDING,
-                            "Candidature pour le poste Product Designer UI/UX.");
+        // Also ensure Eya Grissa's student account exists and is ready for demo
+        Student eyaStudent = createStudentIfMissing(
+                "Eya Grissa", "eyajo5297@gmail.com", defaultHash,
+                "ISET Sousse", "DSI · Développement des Systèmes d'Information", "L3", "+216 20 000 000");
+        if (applications.findByStudentId(eyaStudent.getId()).isEmpty()) {
+            InternshipApplication eyaApp1 = createApp(eyaStudent, o1, ApplicationStatus.ACCEPTED,
+                    "Motivée pour rejoindre NovaTech sur le projet Full Stack Angular / Spring Boot.");
+            createApp(eyaStudent, o2, ApplicationStatus.REVIEWING,
+                    "Intéressée par l’ingénierie Data & Machine Learning.");
+            createApp(eyaStudent, o5, ApplicationStatus.PENDING,
+                    "Candidature pour le poste Product Designer UI/UX.");
 
-                    InternshipRecord eyaRecord = new InternshipRecord();
-                    eyaRecord.setApplication(eyaApp1);
-                    eyaRecord.setStatus(StageStatus.SUPERVISOR_ASSIGNED);
-                    eyaRecord.setStudentInformation("Sujet : Développement d’une plateforme de suivi des stages · Tuteur : Sami Ben Amor.");
-                    eyaRecord.setAcademicSupervisor("Dr. Mehdi Ayari");
-                    records.save(eyaRecord);
+            InternshipRecord eyaRecord = new InternshipRecord();
+            eyaRecord.setApplication(eyaApp1);
+            eyaRecord.setStatus(StageStatus.SUPERVISOR_ASSIGNED);
+            eyaRecord.setStudentInformation("Sujet : Développement d’une plateforme de suivi des stages · Tuteur : Sami Ben Amor.");
+            eyaRecord.setAcademicSupervisor("Dr. Mehdi Ayari");
+            records.save(eyaRecord);
 
-                    createNotif(eyaUser, "WELCOME_STAGEFLOW",
-                            "Bienvenue sur StageFlow ! Votre candidature chez NovaTech Tunisie a été acceptée.", "/student/applications", false);
-                    createNotif(eyaUser, "SUPERVISOR_ASSIGNED",
-                            "Dr. Mehdi Ayari a été affecté comme votre encadrant universitaire.", "/student/internship", false);
-                }
-            });
-        });
+            createNotif(eyaStudent.getUser(), "WELCOME_STAGEFLOW",
+                    "Bienvenue sur StageFlow ! Votre candidature chez NovaTech Tunisie a été acceptée.", "/student/applications", false);
+            createNotif(eyaStudent.getUser(), "SUPERVISOR_ASSIGNED",
+                    "Dr. Mehdi Ayari a été affecté comme votre encadrant universitaire.", "/student/internship", false);
+        }
 
         List.of(o1, o2, o3, o4, o5, o6, o7);
     }

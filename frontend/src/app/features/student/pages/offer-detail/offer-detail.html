@@ -22,9 +22,12 @@
 
     <section class="sf-glass-card analyzer">
       <div class="an-head">
-        <div>
-          <span class="sf-eyebrow">Analyseur de compatibilité CV & Profil</span>
-          <h3>Score de correspondance : <span class="sf-rainbow-text">{{ compatibility.score }}%</span></h3>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <img src="assets/cv-analyzer.jpg" alt="Analyseur CV" style="width:54px;height:54px;object-fit:cover;border-radius:14px;">
+          <div>
+            <span class="sf-eyebrow">Analyseur de compatibilité CV & Profil</span>
+            <h3>Score de correspondance : <span class="sf-rainbow-text">{{ compatibility.score }}%</span></h3>
+          </div>
         </div>
         <span class="cv-pill" [class.ok]="profile?.cvUrl">
           {{ profile?.cvUrl ? '✓ CV enregistré' : '⚠ Aucun CV sur le profil' }}

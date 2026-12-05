@@ -1,26 +1,63 @@
 services:
   postgres:
     image: postgres:17-alpine
-    container_name: gestion-stages-postgres
+    container_name: stageflow-postgres
     restart: unless-stopped
-
     environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-
+      POSTGRES_DB: ${POSTGRES_DB:-gestion_stages}
+      POSTGRES_USER: ${POSTGRES_USER:-stagia_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme-local}
     ports:
-      - "${POSTGRES_PORT}:5432"
-
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - stages_postgres_data:/var/lib/postgresql/data
-
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-stagia_app} -d ${POSTGRES_DB:-gestion_stages}"]
       interval: 10s
       timeout: 5s
       retries: 5
 
+  backend:
+    build:
+      context: ./backend/backend
+    container_name: stageflow-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-gestion_stages}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-stagia_app}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-changeme-local}
+      APP_JWT_SECRET: ${APP_JWT_SECRET}
+      APP_OTP_SECRET: ${APP_OTP_SECRET}
+      APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS:-http://localhost:4200,http://localhost}
+      APP_FILES_STORAGE_DIR: /app/uploads
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-false}
+      MAIL_SMTP_STARTTLS_ENABLE: ${MAIL_SMTP_STARTTLS_ENABLE:-true}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@stageflow.local}
+      APP_MAIL_DEV_FALLBACK: ${APP_MAIL_DEV_FALLBACK:-true}
+    ports:
+      - "8080:8080"
+    volumes:
+      - stages_uploads:/app/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: stageflow-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
+
 volumes:
   stages_postgres_data:
     name: gestion_stages_postgres_data
+  stages_uploads:
+    name: stageflow_uploads

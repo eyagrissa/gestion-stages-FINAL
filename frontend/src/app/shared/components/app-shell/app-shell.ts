@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { AuthService, UserRole } from '../../../core/auth/auth.service';
+import { AuthResponse, AuthService, UserRole } from '../../../core/auth/auth.service';
 import { NotificationItem, NotificationService } from '../../../core/notification/notification.service';
 
 interface NavLink {
@@ -21,17 +21,22 @@ export class AppShellComponent implements OnInit {
   private notificationsApi = inject(NotificationService);
   private router = inject(Router);
 
+  user: Omit<AuthResponse, 'token' | 'tokenType'> | null = null;
+  homeRoute = '/';
+  navLinks: NavLink[] = [];
   notifications: NotificationItem[] = [];
   unreadCount = 0;
   showNotifications = false;
   mobileMenuOpen = false;
 
-  get user() {
-    return this.auth.getCurrentUser();
+  ngOnInit(): void {
+    this.user = this.auth.getCurrentUser();
+    this.homeRoute = this.computeHomeRoute(this.user?.role);
+    this.navLinks = this.computeNavLinks(this.user?.role);
+    this.refreshNotifications();
   }
 
-  get homeRoute(): string {
-    const role = this.user?.role;
+  private computeHomeRoute(role?: UserRole): string {
     if (role === 'STUDENT') return '/student/dashboard';
     if (role === 'COMPANY') return '/company/dashboard';
     if (role === 'ADMIN') return '/admin';
@@ -41,8 +46,7 @@ export class AppShellComponent implements OnInit {
     return '/';
   }
 
-  get navLinks(): NavLink[] {
-    const role: UserRole | undefined = this.user?.role;
+  private computeNavLinks(role?: UserRole): NavLink[] {
     if (role === 'STUDENT') {
       return [
         { label: 'Tableau de bord', route: '/student/dashboard' },
@@ -77,10 +81,6 @@ export class AppShellComponent implements OnInit {
       ];
     }
     return [];
-  }
-
-  ngOnInit(): void {
-    this.refreshNotifications();
   }
 
   refreshNotifications(): void {

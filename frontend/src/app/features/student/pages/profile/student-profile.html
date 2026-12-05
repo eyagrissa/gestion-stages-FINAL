@@ -120,6 +120,44 @@
 
     </section>
 
+    <section class="profile-card sf-glass-card cv-judger">
+      <div class="judger-head">
+        <img src="assets/cv-analyzer.jpg" alt="Analyseur CV" class="judger-img">
+        <div class="judger-meta">
+          <span class="sf-eyebrow">Analyseur & Évaluateur de CV</span>
+          <h2 *ngIf="profile.cvUrl">Score de votre CV & profil : <span class="sf-rainbow-text">{{ cvEvaluation.score }}/100</span></h2>
+          <h2 *ngIf="!profile.cvUrl">Analyse en attente de votre CV</h2>
+          <p class="judger-label" *ngIf="profile.cvUrl">{{ cvEvaluation.label }}</p>
+          <p class="judger-label" *ngIf="!profile.cvUrl">Déposez votre CV (PDF ou Word) ci-dessus pour lancer l’analyse automatique et obtenir vos remarques.</p>
+        </div>
+      </div>
+
+      <ng-container *ngIf="profile.cvUrl">
+        <div class="judger-bar"><span [style.width.%]="cvEvaluation.score"></span></div>
+
+        <div class="form-group">
+          <label for="skills-eval">Compétences clés à évaluer</label>
+          <input id="skills-eval" class="sf-input" name="skillsInput" [(ngModel)]="skillsInput" placeholder="Ex : Angular, Java, SQL, Docker">
+        </div>
+
+        <div class="judger-grid">
+          <div class="judger-col ok">
+            <strong>✓ Points forts</strong>
+            <ul>
+              <li *ngFor="let s of cvEvaluation.strengths">{{ s }}</li>
+            </ul>
+          </div>
+          <div class="judger-col warn">
+            <strong>💡 Remarques & Conseils</strong>
+            <ul>
+              <li *ngFor="let r of cvEvaluation.remarks">{{ r }}</li>
+              <li *ngIf="!cvEvaluation.remarks.length">Aucune remarque : votre profil est complet et compétitif !</li>
+            </ul>
+          </div>
+        </div>
+      </ng-container>
+    </section>
+
     <div *ngIf="successMessage" class="success">
       {{ successMessage }}
     </div>

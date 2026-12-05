@@ -81,7 +81,7 @@
             <span>{{ myStage!.defenseLocation || 'Campus' }} · Jury : {{ myStage!.juryPresident || 'À confirmer' }}</span>
           </div>
         </div>
-        <a *ngFor="let offer of dashboard.recentOffers.slice(0, 4)" class="cal-item" [routerLink]="['/student/offers', offer.id]">
+        <a *ngFor="let offer of upcomingOffers" class="cal-item" [routerLink]="['/student/offers', offer.id]">
           <div class="cal-date">
             <b>{{ offer.applicationDeadline ? (offer.applicationDeadline | date:'dd') : '—' }}</b>
             <small>{{ offer.applicationDeadline ? (offer.applicationDeadline | date:'MMM') : 'Libre' }}</small>
